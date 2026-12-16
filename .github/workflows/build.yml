@@ -7,6 +7,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unzip project
         run: unzip -o skypilot-project.zip
+      - name: Fix missing button function
+        run: |
+          F=app/src/main/java/com/sky/pilot/MainActivity.kt
+          grep -q 'fun button(' $F || sed -i '/fun picker(/i\    fun button(t: String, f: () -> Unit) = box.addView(Button(this).apply { text = t; setOnClickListener { f() } })' $F
+          grep -n 'fun button(' $F
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -14,7 +19,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
-      - run: gradle assembleDebug || (sleep 120 && gradle assembleDebug)
+      - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: SkyPilot-apk
